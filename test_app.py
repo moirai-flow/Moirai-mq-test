@@ -6,7 +6,7 @@ import app
 
 class AppTest(unittest.TestCase):
     def test_add(self):
-        self.assertEqual(app.add(1, 2), 3)
+        self.assertEqual(app.total(1, 2), 3)
 
     def test_sub(self):
         self.assertEqual(app.sub(3, 2), 1)
