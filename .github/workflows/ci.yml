@@ -13,6 +13,7 @@ jobs:
       - run: python3 -m unittest -v
 
   tests-passed:
+    if: always()
     needs: [test]
     runs-on: ubuntu-latest
     steps:
