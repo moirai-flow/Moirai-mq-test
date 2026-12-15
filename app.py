@@ -1,4 +1,4 @@
-def add(a, b):
+def plus(a, b):
     return a + b
 
 
