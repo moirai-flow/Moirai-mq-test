@@ -2,6 +2,7 @@ name: ci
 on:
   pull_request:
     branches: [beta, main]
+  merge_group:
   push:
     branches: [beta]
 
