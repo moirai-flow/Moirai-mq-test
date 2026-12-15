@@ -5,4 +5,4 @@ import app
 
 class B(unittest.TestCase):
     def test_add_again(self):
-        self.assertEqual(app.plus(2, 2), 4)
+        self.assertEqual(app.total(2, 2), 4)
