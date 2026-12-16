@@ -106,13 +106,6 @@ def forge():
     return name
 
 
-def github_only(script):
-    """Stops a script that doesn't work on GitLab yet before it calls gh"""
-    if forge() == "gitlab":
-        print(f"{script} doesn't support GitLab yet", file=sys.stderr)
-        raise CommandFailed(f"{script} on GitLab")
-
-
 def run_kind(workflow_run):
     """green, red or running; None for a run that tested nothing, such as a cancelled or skipped one"""
     result = workflow_run.get("conclusion") or workflow_run.get("status")
@@ -136,6 +129,21 @@ def body_line(body, key):
         if line.startswith(f"{key}: "):
             return line[len(key) + 2:].removesuffix("\r")
     return None
+
+
+# Someone who never heard of Plyline learns from this last line of a body what it is and what happens next
+OPENED_WITH = "Opened with [Plyline](https://github.com/plyline-flow/Plyline): "
+
+
+def with_note(body, note):
+    """A PR or issue body ending with Plyline's line, which says what happens to that PR or issue"""
+    return f"{body}\n\n{OPENED_WITH}{note}"
+
+
+def merges_by_itself(base, prod):
+    """The note for a PR into $BASE"""
+    return (f"this PR merges into {base} by itself once its CI passes on top of the latest {base}. "
+            f"A person tries {base} as a whole before it goes into {prod}.")
 
 
 def is_fix(pull, base):
