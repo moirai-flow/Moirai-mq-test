@@ -13,9 +13,10 @@ import sys
 import time
 import traceback
 
-sys.dont_write_bytecode = True  # keeps __pycache__ out of the scripts/ folder in the user's repo
+sys.dont_write_bytecode = True  # keeps __pycache__ out of the plyline/ folder in the user's repo
 import gitlab
 import plyline
+import risk
 from wait import first_red_check
 
 USAGE = "usage: hotfix.py <PR number>"
@@ -43,8 +44,12 @@ def listed_commit(pull, prod):
     for line in plyline.run("git", "log", "--format=%h %s", f"origin/{prod}..{head}").splitlines():
         print(f"  {line}")
     print("Files:")
-    for path in plyline.run("git", "diff", "--name-only", f"origin/{prod}...{head}").splitlines():
-        print(f"  {path}")
+    old = plyline.run("git", "merge-base", f"origin/{prod}", head).strip()
+    found = risk.record(old, head)
+    # --no-renames, as risk.record: a moved test shows under its old name, where it lost its lines
+    for path in plyline.run("git", "diff", "--name-only", "-z", "--no-renames", old, head).split("\0"):
+        if path:
+            print(f"  {found[path]}  [risk]" if path in found else f"  {path}")
     return head
 
 
@@ -155,11 +160,11 @@ def hotfix(pr):
         until_merged(pr, head)
     print(f"PR #{pr} is in {prod}")
     sync = open_sync(pr, prod, base)
-    print(f"PR #{sync} brings it into {base}. Next: scripts/wait.py {sync}")
+    print(f"PR #{sync} brings it into {base}. Next: {plyline.script('wait.py')} {sync}")
 
 
 def main(args):
-    if len(args) != 1 or not args[0].isdigit():
+    if len(args) != 1 or not args[0].isdecimal():
         print(USAGE, file=sys.stderr)
         return 8
     try:

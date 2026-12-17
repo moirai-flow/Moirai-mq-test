@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from typing import NamedTuple, Optional
 
-sys.dont_write_bytecode = True  # keeps __pycache__ out of the scripts/ folder in the user's repo
+sys.dont_write_bytecode = True  # keeps __pycache__ out of the plyline/ folder in the user's repo
 import gitlab
 import plyline
 
@@ -101,7 +101,8 @@ def newer_release():
     release = json.loads(result.out)
     if not is_newer(release["tag_name"], plyline.VERSION):
         return None
-    return f"Plyline: {plyline.VERSION} -> {release['tag_name'].lstrip('v')} available, see {release['html_url']}"
+    return (f"Plyline: {plyline.VERSION} -> {release['tag_name'].lstrip('v')} available, see {release['html_url']}. "
+            f"To update: {plyline.script('update.py')}")
 
 
 def repo_of(url):
@@ -183,7 +184,9 @@ def main(args):
             print("no green run found; branching from tip")
     plyline.run("git", "fetch", "-q", upstream, target)
     plyline.run("git", "worktree", "add", "-q", "--no-track", "-b", branch, str(worktree), start_point)
-    plyline.run("git", "-C", str(worktree), "commit", "-q", "--allow-empty", "-m", f"Start: {title}")
+    # The commit only opens the PR, so CI would test the same code $BASE's CI already did
+    plyline.run("git", "-C", str(worktree), "commit", "-q", "--allow-empty", "-m", f"Start: {title}",
+                "-m", "[skip ci] This empty commit opens the PR; CI runs from the first commit that changes something.")
     plyline.run("git", "-C", str(worktree), "push", "-q", "-u", "origin", branch)
     # A PR from a fork names its head with the fork's owner, or GitHub looks for the branch upstream
     head = branch if upstream == "origin" else f"{remote_repo('origin').split('/')[0]}:{branch}"
